@@ -828,6 +828,8 @@ def main():
 
     page = dict(snap)
     page["changes"] = diff(prev, snap)
+    # optional Ragic sheets the service account could not read today (warning banner on the page)
+    page["missing"] = [n for n in ("qualification", "rotation") if n not in raw]
     page["trend"] = trend(history, snap)
     # "Attention required" points hidden with the bin (IDs only; kept in hidden.txt by worker/bin-worker.js).
     # The page reads the live list on load; this copy only avoids a flash of hidden points.

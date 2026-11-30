@@ -850,6 +850,11 @@ const ageH = (Date.now() - updated) / 36e5;
 if (ageH > 36){
   $("stale").hidden = false;
   $("stale").innerHTML = `⚠ <b>Data may be outdated</b> – the last update was ${ageH < 72 ? Math.round(ageH) + " hours" : Math.round(ageH/24) + " days"} ago. The daily update from Ragic has probably failed.`;
+} else if ((D.missing || []).length){
+  // an optional Ragic sheet was not readable: the page still updated, but some figures are incomplete
+  const what = {qualification: "Qualification (hour rates – own-staff labour cost is incomplete)", rotation: "Human Rotation (request statuses may be incomplete)"};
+  $("stale").hidden = false;
+  $("stale").innerHTML = `⚠ <b>Some Ragic data could not be read today:</b> ${D.missing.map(m => esc(what[m] || m)).join("; ")}. Check that the Ragic user “Web” still has access to these sheets.`;
 }
 
 // ---------- KPIs ----------

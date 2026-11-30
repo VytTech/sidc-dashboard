@@ -48,7 +48,9 @@ SHEETS = {
         "compact": True,
     },
     # Net hourly rate per worker (used only on the build machine for project labour cost)
+    # optional: if the service account loses access the page still builds and shows a warning
     "qualification": {
+        "optional": True,
         "path": "qualification/1",
         "params": {"subtables": "0", "fetchDomainIds": ["1000018", "1015773", "1000119"]},
         "keep": ["Emploee", "Hour rate", "Position"],
