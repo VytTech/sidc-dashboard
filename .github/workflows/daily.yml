@@ -17,9 +17,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     env:
       RAGIC_API_KEY: ${{ secrets.RAGIC_API_KEY }}
       PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
@@ -69,5 +66,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+
+  # Separate job: if GitHub Pages hiccups ("No artifacts named github-pages were found"),
+  # "Re-run failed jobs" repeats only the publishing, without fetching or committing the snapshot again.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
